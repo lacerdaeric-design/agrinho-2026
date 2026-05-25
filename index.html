@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroVibe - Monitoramento de Safra</title>
+    <style>
+        /* --- CSS (Estilização - Cores Vivas e Fundo de Campo Aberto) --- */
+        :root {
+            --neon-verde: #39ff14;
+            --neon-azul: #00f0ff;
+            --neon-laranja: #ff7700;
+            --neon-rosa: #ff007f;
+            --bg-card: rgba(6, 18, 10, 0.82); /* Fundo escuro levemente verde para dar contraste */
+            --texto-branco: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            /* Imagem de fundo de um campo aberto de agricultura */
+            background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.6)), 
+                        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--texto-branco);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Cabeçalho */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(45deg, var(--neon-verde), var(--neon-azul));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(57, 255, 20, 0.4);
+        }
+
+        .status-satelite {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--neon-verde);
+            background: rgba(57, 255, 20, 0.15);
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid var(--neon-verde);
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.6);
+            animation: piscar 2s infinite alternate;
+        }
+
+        /* Grid de Painéis */
+        .grid-paineis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* Cards Estilo Glassmorphism com bordas neon */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(0, 255, 100, 0.3);
+        }
+
+        /* Cores individuais das bordas superiores */
+        .card.umidade { border-top: 5px solid var(--neon-azul); }
+        .card.temperatura { border-top: 5px solid var(--neon-laranja); }
+        .card.nutrientes { border-top: 5px solid var(--neon-verde); }
+        .card.UV { border-top: 5px solid var(--neon-rosa); }
+
+        .card h3 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+
+        .card .valor {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        /* Cores de alta vivacidade nos valores */
+        .umidade .valor { color: var(--neon-azul); text-shadow: 0 0 20px rgba(0, 240, 255, 0.7); }
+        .temperatura .valor { color: var(--neon-laranja); text-shadow: 0 0 20px rgba(255, 119, 0, 0.7); }
+        .nutrientes .valor { color: var(--neon-verde); text-shadow: 0 0 20px rgba(57, 255, 20, 0.7); }
+        .UV .valor { color: var(--neon-rosa); text-shadow: 0 0 20px rgba(255, 0, 127, 0.7); }
+
+        .unidade {
+            font-size: 1.2rem;
+            margin-left: 5px;
+            font-weight: normal;
+            color: var(--texto-branco);
+        }
+
+        /* Painel Central de Controle */
+        .painel-irrigacao {
+            background: var(--bg-card);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .painel-irrigacao h2 {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        /* Botão Pulsante Ultra Vivo */
+        .btn-sistema {
+            background: linear-gradient(45deg, #00ff66, #00f0ff);
+            color: #000;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(0, 255, 102, 0.7);
+            transition: all 0.3s ease;
+        }
+
+        .btn-sistema:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(0, 240, 255, 1);
+        }
+
+        /* Estado ativo do botão (Desligar) */
+        .btn-sistema.ativo {
+            background: linear-gradient(45deg, #ff0055, #ff7700);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(255, 0, 85, 0.9);
+        }
+
+        #status-mensagem {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ccc;
+        }
+
+        @keyframes piscar {
+            from { opacity: 0.6; box-shadow: 0 0 5px rgba(57, 255, 20, 0.3); }
+            to { opacity: 1; box-shadow: 0 0 25px rgba(57, 255, 20, 0.8); }
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; text-align: center; }
+            .card .valor { font-size: 2.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>AgroVibe // Campo Aberto Tech</h1>
+            <div class="status-satelite">● SATÉLITE ATIVO</div>
+        </header>
+
+        <main class="grid-paineis">
+            <div class="card umidade">
+                <h3>Umidade do Solo</h3>
+                <div class="valor"><span id="txt-umidade">54</span><span class="unidade">%</span></div>
+            </div>
+            
+            <div class="card temperatura">
+                <h3>Temperatura</h3>
+                <div class="valor"><span id="txt-temp">26.8</span><span class="unidade">°C</span></div>
+            </div>
+            
+            <div class="card nutrientes">
+                <h3>Nutrientes (NPK)</h3>
+                <div class="valor"><span id="txt-nutrientes">92</span><span class="unidade">%</span></div>
+            </div>
+            
+            <div class="card UV">
+                <h3>Radiação UV</h3>
+                <div class="valor"><span id="txt-uv">4.2</span><span class="unidade">UV</span></div>
+            </div>
+        </main>
+
+        <section class="painel-irrigacao">
+            <h2>Gerenciador de Irrigação por Aspersão</h2>
+            <button id="btnControle" class="btn-sistema" onclick="alternarFluxo()">Iniciar Irrigação</button>
+            <div id="status-mensagem">Sistema pronto. Aguardando comando...</div>
+        </section>
+    </div>
+
+    <script>
+        let sistemaLigado = false;
+
+        function alternarFluxo() {
+            const btn = document.getElementById('btnControle');
+            const mensagem = document.getElementById('status-mensagem');
+
+            sistemaLigado = !sistemaLigado;
+
+            if (sistemaLigado) {
+                btn.innerText = "Parar Irrigação";
+                btn.classList.add('ativo');
+                mensagem.innerText = "🚀 ASPERSORES LIGADOS! Irrigando o setor de campo aberto...";
+                mensagem.style.color = "var(--neon-verde)";
+            } else {
+                btn.innerText = "Iniciar Irrigação";
+                btn.classList.remove('ativo');
+                mensagem.innerText = "🛑 Irrigação pausada. Monitorando absorção do solo.";
+                mensagem.style.color = "#ccc";
+            }
+        }
+
+        // Alteração contínua de dados em tempo real
+        setInterval(() => {
+            const domUmidade = document.getElementById('txt-umidade');
+            const domTemp = document.getElementById('txt-temp');
+            const domUv = document.getElementById('txt-uv');
+
+            let umidade = parseInt(domUmidade.innerText);
+            let temp = parseFloat(domTemp.innerText);
+            let uv = parseFloat(domUv.innerText);
+
+            if (sistemaLigado) {
+                if (umidade < 90) umidade += 2;
+            } else {
+                if (umidade > 40) umidade -= (Math.random() > 0.6 ? 1 : 0);
+            }
+
+            temp = (temp + (Math.random() - 0.5) * 0.2).toFixed(1);
+            uv = Math.max(0, (uv + (Math.random() - 0.5) * 0.1)).toFixed(1);
+
+            domUmidade.innerText = umidade;
+            domTemp.innerText = temp;
+            domUv.innerText = uv;
+
+        }, 2000);
+    </script>
+</body>
+</html>
